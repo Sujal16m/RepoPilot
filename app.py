@@ -219,7 +219,8 @@ def page_bugs() -> None:
                                 "Confidence": b["confidence"], "Status": b["status"], "Description": b["description"]}
                                for b in bugs])
             st.dataframe(df, hide_index=True)
-            bug = next(b for b in bugs if b["id"] == st.selectbox("Inspect a bug", [b["id"] for b in bugs]))
+            selected_id = st.selectbox("Inspect a bug", [b["id"] for b in bugs])
+            bug = next(b for b in bugs if b["id"] == selected_id)
             st.subheader(f"{SEV_COLORS.get(bug['severity'], '')} {bug['id']} - {bug['file']}:{bug['line']}")
             st.write(f"**Severity:** {bug['severity']}  |  **Confidence:** {bug['confidence']}  |  **Status:** {bug['status']}")
             st.write("**Description:**", bug["description"])
