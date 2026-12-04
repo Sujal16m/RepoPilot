@@ -97,7 +97,7 @@ RepoPilot/
 ```
 
 ## 6. Installation on Windows (PowerShell)
-Requires Python 3.10+ (developed and tested with 3.12).
+Requires Python 3.10+ (tested on Windows with Python 3.13). Keep the project folder **outside OneDrive/Dropbox**: syncing the many temporary files created during test runs makes everything much slower.
 ```powershell
 cd path\to\RepoPilot
 py -m venv .venv
@@ -119,7 +119,7 @@ GEMINI_MODEL=a_model_name_available_to_your_key
 ```
 Model names change over time, so **there is no model name hard-coded**. If you are unsure, set only the key, start the
 app and press **“List models for my key”** in the sidebar, then copy a name into `GEMINI_MODEL` and restart. Prefer a
-fast, free-tier model. The app shows a clear message for a missing key/model, wrong model name, or quota/rate limits.
+fast, free-tier model, and avoid specialised models (agent, preview, live, image or embedding models): some only support Google's separate Interactions API and fail with a `400 INVALID_ARGUMENT` error here. The app shows a clear message for a missing key/model, wrong model name, or quota/rate limits.
 `.env` is git-ignored and never included in reports.
 
 ## 8. Run
@@ -135,10 +135,10 @@ Run the tests (no API key or internet needed): `python -m pytest`
 4. **Retrieval** – queries combine the bug description / static warnings / called function names. Results are filtered by similarity, capped at 4 chunks and ~5,000 characters, and skip code the agent already has in its prompt. If nothing relevant is found, or retrieval fails, the agent simply continues without RAG context.
 
 ## 10. Example usage
-1. Open **Upload Repository** → ZIP `tests/sample_projects/inventory_app` (or enter its folder path) → *Scan* → *Start analysis*.
+1. Zip the folder `tests/sample_projects/inventory_app` (keep the ZIP outside the project), then open **Upload Repository** → **Upload ZIP** → *Extract and scan ZIP* → *Start analysis*. Use the ZIP, not the *Local folder* tab: approved fixes are written into whatever folder was scanned, and the tests rely on the sample keeping its deliberate bugs.
 2. **Bug Analysis**: select a finding, read evidence and the surrounding code.
 3. **Test Results**: see generated tests and whether each bug was *reproduced*.
-4. **Fix Review**: compare original/proposed code, check test and regression results, then **Approve and Apply Fix** or **Reject Fix**.
+4. **Fix Review**: compare original/proposed code, check test and regression results, then **Approve and Apply Fix** or **Reject Fix**. Fixes are offered one at a time; after you decide on one, the next appears.
 5. **Final Report**: download Markdown or PDF. Past runs are listed on the **Dashboard**.
 
 ## 11. Evaluation
@@ -156,37 +156,40 @@ computed on detected bugs; a fix "succeeds" if the ground-truth bug tests pass o
 a ground-truth clean-function test that fails after the patch (proposed fixes are evaluated but not applied).
 
 ### Actual results obtained
-Run in the development sandbox on 17 Nov 2026 (`results/results.json`, `results/results.md`):
+Benchmark validation and configuration 1 were run on 17 Nov 2026 (`evaluation/results/results.json`, `results.md`):
 
 | Item | Result |
 |---|---|
 | Benchmark integrity (bug test fails on buggy code, all pass on reference fix) | **24 / 24 valid** |
 | Config 1 – Ruff + AST only | 2 findings, 1 of 24 bugs detected → **recall 0.042, precision 0.50**, 0 API calls (only the mutable-default case was caught) |
-| Config 2 – Gemini without RAG | **Not run – no Gemini API key was available in the sandbox** |
-| Config 3 – Full RepoPilot with RAG | **Not run – same reason** |
+| Config 2 – Gemini without RAG | **Not run yet** (replace with your results after running with your key) |
+| Config 3 – Full RepoPilot with RAG | **Not run yet** |
 
-No Gemini numbers are claimed. To get them, add your key and run the command above; results are written to
+No Gemini benchmark numbers are claimed. To get them, add your key and run the command above; results are written to
 `evaluation/results/`. The unit test `tests/test_evaluation.py` exercises configs 2 and 3 with an oracle fake model to
 check the plumbing; those numbers are **not** results. Note that for tiny projects RAG may add little, because most
 relevant code already fits in the prompt.
 
 ## 12. What was and was not tested
-Tested in a Linux sandbox with Python 3.12 (**34 automated tests**, all passing): safe ZIP extraction and scanner, AST
-chunking, ChromaDB indexing/retrieval/re-indexing/clearing, Ruff + AST analysis, test runner (reproduction, timeout,
-API key not visible to child process), patch apply/backup/restore/rejection, SQLite history, Markdown + PDF report, the
-whole LangGraph workflow with a **mocked LLM** (approve, reject, stop, two failed fix attempts, quota error, empty
-repository, no-RAG mode), and every Streamlit page plus the approve/reject buttons via Streamlit's headless test
-runner. The Streamlit server also starts.
+**Automated:** 34 tests pass on Windows (Python 3.13). They cover safe ZIP extraction and the scanner, AST chunking,
+ChromaDB indexing/retrieval/re-indexing/clearing, Ruff + AST analysis, the test runner (bug reproduction, timeout, API key
+not visible to the child process), patch apply/backup/restore/rejection, SQLite history, Markdown + PDF reports, the whole
+LangGraph workflow with a **mocked LLM** (approve, reject, stop, two failed fix attempts, quota error, empty repository,
+no-RAG mode), and every Streamlit page including the approve/reject buttons (Streamlit's headless test runner). These
+tests use a fake LLM and the lightweight embedder, so they run offline.
 
-**Not tested:** live Gemini calls (quality of real model output, real rate limits); the real MiniLM embedding model
-(it could not be downloaded in the sandbox – the fallback embedder was used in tests); Windows (commands are standard
-but were not executed on Windows); a real browser session; large repositories.
+**Manual:** the app was run on Windows against the sample project with a real Gemini model and the real
+`all-MiniLM-L6-v2` embeddings (visible in the report's RAG section).
+
+**Not tested:** the Gemini benchmark (configs 2 and 3); Linux and macOS; large repositories; public or multi-user
+deployment (see the security notice).
 
 ## 13. Limitations
 - Not a security sandbox (see the notice above). Do not analyse untrusted code.
 - AI findings can be wrong; generated tests can be wrong too. A failing generated test is *evidence*, not proof — review it.
 - Fixes are only proposed for bugs reproduced by a test, and only verified fixes can be approved. Failed attempts are shown but cannot be applied.
 - Fix quality depends on the model; free-tier limits cap the number of files/bugs analysed per run (`config.py`).
+- *Local folder* mode edits the folder you point at (after approval, with a backup). Use *Upload ZIP* for demos.
 - Only Python projects. Very large files/repos are skipped (limits in `config.py`).
 - Workflow state lives in the browser session: closing the tab while a fix awaits approval loses the run (nothing is applied in that case). History is saved when the workflow finishes.
 - The PDF export is a plain-text style conversion of the Markdown report.
