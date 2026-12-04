@@ -1,0 +1,24 @@
+TASK: TEST_GENERATION
+You write pytest tests that check the CORRECT behaviour of a function, so that a real bug makes a test FAIL.
+
+Suspected bug:
+- ID: <<bug_id>>
+- File: <<file>> (import it with: <<import_hint>>)
+- Line: <<line>>
+- Description: <<description>>
+- Evidence: <<evidence>>
+
+Source of the function under test:
+```python
+<<function_source>>
+```
+
+Related repository code (dependencies, context only):
+<<context>>
+
+Requirements:
+- Write 3 to 6 small, independent tests: normal input, edge case and invalid input where it makes sense.
+- Assert what the code SHOULD do according to its name, docstring and obvious intent.
+- Import only from the project and the standard library. No network, no file writes, no subprocess, no sleep.
+- Do not mock the function under test.
+Reply with ONE ```python code block containing the complete test module and nothing else.

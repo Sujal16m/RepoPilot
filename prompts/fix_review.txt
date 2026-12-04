@@ -1,0 +1,32 @@
+TASK: FIX_REVIEW
+You fix one confirmed bug with the SMALLEST possible change.
+
+Bug <<bug_id>> in <<file>> near line <<line>>: <<description>>
+Evidence: <<evidence>>
+
+Failing test output:
+<<test_output>>
+
+Current source of the relevant function:
+```python
+<<function_source>>
+```
+
+Related repository code (context only):
+<<context>>
+
+<<previous_attempt>>
+
+Reply using EXACTLY these tags and nothing else:
+<original>
+exact lines copied from the current source that must change (unique in the file, keep indentation)
+</original>
+<fixed>
+the replacement lines
+</fixed>
+<explanation>
+what changed and why, in 2-4 sentences
+</explanation>
+<risks>
+possible regressions or behaviour changes a reviewer should check
+</risks>

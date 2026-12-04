@@ -1,0 +1,14 @@
+# Core
+streamlit>=1.40
+langgraph>=1.0
+langchain-core>=1.0
+langchain-google-genai>=4.0
+chromadb>=1.0
+sentence-transformers>=3.0
+python-dotenv>=1.0
+# Analysis and testing
+ruff>=0.6
+pytest>=8.0
+# Small helpers (report PDF export, tables in the UI)
+reportlab>=4.0
+pandas>=2.0
